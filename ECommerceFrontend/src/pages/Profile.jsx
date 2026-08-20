@@ -31,9 +31,7 @@ function Profile() {
       setMessage("");
       setMessageType("");
 
-      const data = await apiRequest(
-        "/api/Customer/me"
-      );
+      const data = await apiRequest("/api/Customer/me");
 
       console.log("CUSTOMER PROFILE:", data);
 
@@ -47,51 +45,32 @@ function Profile() {
 
       // Save Customer ID for Cart / Orders
       if (data?.id) {
-        localStorage.setItem(
-          "customerId",
-          String(data.id)
-        );
+        localStorage.setItem("customerId", String(data.id));
       }
 
       setEditing(false);
     } catch (error) {
       console.error("PROFILE LOAD ERROR:", error);
 
-      const errorMessage =
-        error?.message?.toLowerCase() || "";
+      const errorMessage = error?.message?.toLowerCase() || "";
 
-      /*
-        If profile doesn't exist yet,
-        show Create Profile form.
-      */
       if (
         errorMessage.includes("404") ||
-        errorMessage.includes(
-          "customer profile not found"
-        )
+        errorMessage.includes("customer profile not found")
       ) {
         setProfile(null);
 
         setForm({
-          fullName:
-            localStorage.getItem("userName") || "",
+          fullName: localStorage.getItem("userName") || "",
           phone: "",
           address: "",
         });
 
         setEditing(true);
-
-        setMessage(
-          "Create your customer profile first."
-        );
-
+        setMessage("Create your customer profile first.");
         setMessageType("info");
       } else {
-        setMessage(
-          error.message ||
-            "Unable to load customer profile."
-        );
-
+        setMessage(error.message || "Unable to load customer profile.");
         setMessageType("error");
       }
     } finally {
@@ -159,57 +138,24 @@ function Profile() {
 
       let data;
 
-      // ========================================
-      // CREATE PROFILE
-      // ========================================
       if (!profile) {
-        data = await apiRequest(
-          "/api/Customer/me",
-          {
-            method: "POST",
-            body: JSON.stringify(body),
-          }
-        );
+        data = await apiRequest("/api/Customer/me", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
 
-        console.log(
-          "CUSTOMER PROFILE CREATED:",
-          data
-        );
+        setMessage("Customer profile created successfully.");
+        setMessageType("success");
+      } else {
+        data = await apiRequest("/api/Customer/me", {
+          method: "PUT",
+          body: JSON.stringify(body),
+        });
 
-        setMessage(
-          "Customer profile created successfully."
-        );
-
+        setMessage("Profile updated successfully.");
         setMessageType("success");
       }
 
-      // ========================================
-      // UPDATE PROFILE
-      // ========================================
-      else {
-        data = await apiRequest(
-          "/api/Customer/me",
-          {
-            method: "PUT",
-            body: JSON.stringify(body),
-          }
-        );
-
-        console.log(
-          "CUSTOMER PROFILE UPDATED:",
-          data
-        );
-
-        setMessage(
-          "Profile updated successfully."
-        );
-
-        setMessageType("success");
-      }
-
-      // ========================================
-      // UPDATE LOCAL STATE
-      // ========================================
       setProfile(data);
 
       setForm({
@@ -218,30 +164,14 @@ function Profile() {
         address: data?.address || "",
       });
 
-      // ========================================
-      // SAVE CUSTOMER ID
-      // ========================================
       if (data?.id) {
-        localStorage.setItem(
-          "customerId",
-          String(data.id)
-        );
+        localStorage.setItem("customerId", String(data.id));
       }
 
-      // Exit edit mode
       setEditing(false);
-
     } catch (error) {
-      console.error(
-        "PROFILE SAVE ERROR:",
-        error
-      );
-
-      setMessage(
-        error.message ||
-          "Unable to save customer profile."
-      );
-
+      console.error("PROFILE SAVE ERROR:", error);
+      setMessage(error.message || "Unable to save customer profile.");
       setMessageType("error");
     } finally {
       setSaving(false);
@@ -252,9 +182,7 @@ function Profile() {
   // CANCEL EDIT
   // ==========================================
   function cancelEdit() {
-    if (!profile) {
-      return;
-    }
+    if (!profile) return;
 
     setForm({
       fullName: profile.fullName || "",
@@ -267,18 +195,13 @@ function Profile() {
     setMessageType("");
   }
 
-  // ==========================================
-  // LOADING
-  // ==========================================
   if (loading) {
     return (
       <div style={styles.center}>
         <div style={styles.loaderCard}>
           <div style={styles.spinner}></div>
           <h2>Loading profile...</h2>
-          <p>
-            Please wait while we load your details.
-          </p>
+          <p>Please wait while we load your details.</p>
         </div>
       </div>
     );
@@ -287,36 +210,18 @@ function Profile() {
   return (
     <div style={styles.page}>
       <div style={styles.container}>
-
-        {/* =====================================
-            BACK
-        ===================================== */}
-
-        <Link
-          to="/home"
-          style={styles.back}
-        >
+        {/* BACK LINK */}
+        <Link to="/home" style={styles.back}>
           ← Back to Home
         </Link>
 
-
-        {/* =====================================
-            HEADER
-        ===================================== */}
-
+        {/* HEADER */}
         <div style={styles.header}>
-
           <div>
-            <p style={styles.label}>
-              MY ACCOUNT
-            </p>
-
+            <p style={styles.label}>MY ACCOUNT</p>
             <h1 style={styles.title}>
-              {profile
-                ? "My Profile"
-                : "Create Your Profile"}
+              {profile ? "My Profile" : "Create Your Profile"}
             </h1>
-
             <p style={styles.subtitle}>
               {profile
                 ? "Manage your personal and delivery information."
@@ -324,8 +229,6 @@ function Profile() {
             </p>
           </div>
 
-
-          {/* EDIT BUTTON */}
           {profile && !editing && (
             <button
               type="button"
@@ -339,14 +242,9 @@ function Profile() {
               ✏️ Edit Profile
             </button>
           )}
-
         </div>
 
-
-        {/* =====================================
-            MESSAGE
-        ===================================== */}
-
+        {/* MESSAGE */}
         {message && (
           <div
             style={{
@@ -362,40 +260,24 @@ function Profile() {
           </div>
         )}
 
-
-        {/* =====================================
-            CREATE / EDIT FORM
-        ===================================== */}
-
+        {/* CREATE / EDIT FORM */}
         {(!profile || editing) && (
           <div style={styles.formCard}>
-
             <div style={styles.formHeader}>
               <div>
                 <p style={styles.formLabel}>
-                  {profile
-                    ? "UPDATE PROFILE"
-                    : "NEW CUSTOMER PROFILE"}
+                  {profile ? "UPDATE PROFILE" : "NEW CUSTOMER PROFILE"}
                 </p>
-
-                <h2>
-                  {profile
-                    ? "Edit Your Details"
-                    : "Enter Your Details"}
+                <h2 style={{ margin: 0, color: "#0f172a" }}>
+                  {profile ? "Edit Your Details" : "Enter Your Details"}
                 </h2>
               </div>
             </div>
 
             <form onSubmit={saveProfile}>
-
               <div style={styles.formGrid}>
-
-                {/* FULL NAME */}
                 <div>
-                  <label style={styles.labelText}>
-                    Full Name
-                  </label>
-
+                  <label style={styles.labelText}>Full Name</label>
                   <input
                     type="text"
                     name="fullName"
@@ -408,13 +290,8 @@ function Profile() {
                   />
                 </div>
 
-
-                {/* PHONE */}
                 <div>
-                  <label style={styles.labelText}>
-                    Phone Number
-                  </label>
-
+                  <label style={styles.labelText}>Phone Number</label>
                   <input
                     type="tel"
                     name="phone"
@@ -426,34 +303,22 @@ function Profile() {
                   />
                 </div>
 
-
-                {/* ADDRESS */}
-                <div
-                  style={styles.fullWidth}
-                >
-                  <label style={styles.labelText}>
-                    Delivery Address
-                  </label>
-
+                <div style={styles.fullWidth}>
+                  <label style={styles.labelText}>Delivery Address</label>
                   <textarea
                     name="address"
                     value={form.address}
                     onChange={handleChange}
                     placeholder="House no, street, area, city..."
-                    rows="5"
+                    rows="4"
                     required
                     maxLength={250}
                     style={styles.textarea}
                   />
                 </div>
-
               </div>
 
-
-              {/* ACTIONS */}
-
               <div style={styles.formActions}>
-
                 {profile && (
                   <button
                     type="button"
@@ -479,172 +344,100 @@ function Profile() {
                     ? "Update Profile"
                     : "Create Profile"}
                 </button>
-
               </div>
-
             </form>
           </div>
         )}
 
-
-        {/* =====================================
-            PROFILE VIEW
-        ===================================== */}
-
+        {/* PROFILE VIEW */}
         {profile && !editing && (
           <>
-
             <div style={styles.grid}>
-
               {/* PERSONAL */}
               <div style={styles.card}>
-
                 <div style={styles.profileTop}>
-
                   <div style={styles.profileAvatar}>
-                    {profile.fullName
-                      ?.charAt(0)
-                      ?.toUpperCase() || "U"}
+                    {profile.fullName?.charAt(0)?.toUpperCase() || "U"}
                   </div>
-
                   <div>
-                    <h2 style={styles.profileName}>
-                      {profile.fullName}
-                    </h2>
-
+                    <h2 style={styles.profileName}>{profile.fullName}</h2>
                     <p style={styles.customerId}>
                       Customer ID: #{profile.id}
                     </p>
                   </div>
-
                 </div>
-
 
                 <div style={styles.infoRow}>
                   <span>Phone</span>
-
-                  <strong>
-                    {profile.phone ||
-                      "Not available"}
-                  </strong>
+                  <strong>{profile.phone || "Not available"}</strong>
                 </div>
-
 
                 <div style={styles.infoRow}>
                   <span>User ID</span>
-
-                  <strong>
-                    {profile.userId}
-                  </strong>
+                  <strong>{profile.userId}</strong>
                 </div>
-
               </div>
-
 
               {/* DELIVERY */}
               <div style={styles.card}>
-
-                <h2>
+                <h2 style={{ marginTop: 0, color: "#0f172a" }}>
                   🚚 Delivery Information
                 </h2>
 
                 <div style={styles.addressBox}>
-
-                  <span style={styles.addressIcon}>
-                    📍
-                  </span>
-
+                  <span style={styles.addressIcon}>📍</span>
                   <p style={styles.address}>
-                    {profile.address ||
-                      "No delivery address added."}
+                    {profile.address || "No delivery address added."}
                   </p>
-
                 </div>
 
                 <div style={styles.readyBox}>
-                  ✅ Your profile is ready for
-                  shopping and delivery.
+                  ✅ Your profile is ready for shopping and delivery.
                 </div>
-
               </div>
-
             </div>
 
-
-            {/* =================================
-                QUICK ACTIONS
-            ================================= */}
-
+            {/* QUICK ACTIONS */}
             <div style={styles.quickCard}>
-
               <div>
-                <p style={styles.quickLabel}>
-                  CUSTOMER ACCOUNT
-                </p>
-
-                <h2>
-                  Ready to shop?
-                </h2>
-
+                <p style={styles.quickLabel}>CUSTOMER ACCOUNT</p>
+                <h2 style={{ margin: "4px 0", color: "#fff" }}>Ready to shop?</h2>
                 <p style={styles.quickText}>
-                  Customer ID #{profile.id} is
-                  linked with your cart and orders.
+                  Customer ID #{profile.id} is linked with your cart and orders.
                 </p>
               </div>
-
 
               <div style={styles.quickActions}>
-
-                <Link
-                  to="/products"
-                  style={styles.primaryButton}
-                >
+                <Link to="/products" style={styles.primaryButton}>
                   🛍️ Shop Products
                 </Link>
-
-                <Link
-                  to="/cart"
-                  style={styles.secondaryButton}
-                >
+                <Link to="/cart" style={styles.secondaryButton}>
                   🛒 My Cart
                 </Link>
-
-                <Link
-                  to="/orders"
-                  style={styles.secondaryButton}
-                >
+                <Link to="/orders" style={styles.secondaryButton}>
                   📦 My Orders
                 </Link>
-
               </div>
-
             </div>
-
           </>
         )}
-
       </div>
     </div>
   );
 }
 
-
 // =====================================================
-// STYLES
+// STYLES (Adjusted for Layout Wrapper Compatibility)
 // =====================================================
-
 const styles = {
   page: {
-    minHeight: "100vh",
-    background:
-      "linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%)",
-    padding: "40px 20px",
-    fontFamily:
-      "Arial, Helvetica, sans-serif",
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "10px",
   },
 
   container: {
-    maxWidth: "1050px",
+    maxWidth: "1000px",
     margin: "0 auto",
   },
 
@@ -656,49 +449,51 @@ const styles = {
   },
 
   header: {
-    marginTop: "25px",
-    marginBottom: "25px",
+    marginTop: "15px",
+    marginBottom: "20px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: "20px",
+    gap: "15px",
+    flexWrap: "wrap",
   },
 
   label: {
     color: "#2563eb",
     fontSize: "12px",
     fontWeight: "800",
-    letterSpacing: "1.5px",
-    marginBottom: "6px",
+    letterSpacing: "1.2px",
+    margin: "0 0 4px 0",
   },
 
   title: {
-    margin: "0",
-    fontSize: "34px",
+    margin: 0,
+    fontSize: "28px",
     color: "#0f172a",
+    fontWeight: "800",
   },
 
   subtitle: {
     color: "#64748b",
-    lineHeight: "1.5",
-    marginTop: "8px",
+    lineHeight: "1.4",
+    margin: "6px 0 0 0",
+    fontSize: "14px",
   },
 
   editButton: {
-    padding: "12px 18px",
+    padding: "10px 16px",
     border: "none",
-    borderRadius: "9px",
+    borderRadius: "8px",
     background: "#2563eb",
     color: "#fff",
     fontWeight: "700",
     cursor: "pointer",
-    whiteSpace: "nowrap",
   },
 
   message: {
-    padding: "14px 16px",
+    padding: "12px 16px",
     marginBottom: "20px",
-    borderRadius: "10px",
+    borderRadius: "8px",
     fontWeight: "600",
   },
 
@@ -719,31 +514,28 @@ const styles = {
 
   formCard: {
     background: "#fff",
-    padding: "30px",
-    borderRadius: "18px",
-    boxShadow:
-      "0 10px 30px rgba(15,23,42,0.07)",
-    border:
-      "1px solid #e5e7eb",
+    padding: "24px",
+    borderRadius: "14px",
+    boxShadow: "0 4px 16px rgba(15,23,42,0.06)",
+    border: "1px solid #e5e7eb",
   },
 
   formHeader: {
-    marginBottom: "25px",
+    marginBottom: "20px",
   },
 
   formLabel: {
     color: "#2563eb",
     fontSize: "11px",
     fontWeight: "800",
-    letterSpacing: "1.2px",
-    marginBottom: "6px",
+    letterSpacing: "1px",
+    margin: "0 0 4px 0",
   },
 
   formGrid: {
     display: "grid",
-    gridTemplateColumns:
-      "repeat(2, minmax(0, 1fr))",
-    gap: "20px",
+    gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+    gap: "16px",
   },
 
   fullWidth: {
@@ -752,46 +544,44 @@ const styles = {
 
   labelText: {
     display: "block",
-    marginBottom: "8px",
+    marginBottom: "6px",
     fontWeight: "700",
     color: "#334155",
+    fontSize: "13px",
   },
 
   input: {
     width: "100%",
-    padding: "13px 14px",
-    border:
-      "1px solid #cbd5e1",
-    borderRadius: "9px",
-    fontSize: "15px",
+    padding: "10px 12px",
+    border: "1px solid #cbd5e1",
+    borderRadius: "8px",
+    fontSize: "14px",
     boxSizing: "border-box",
     outline: "none",
   },
 
   textarea: {
     width: "100%",
-    padding: "13px 14px",
-    border:
-      "1px solid #cbd5e1",
-    borderRadius: "9px",
-    fontSize: "15px",
+    padding: "10px 12px",
+    border: "1px solid #cbd5e1",
+    borderRadius: "8px",
+    fontSize: "14px",
     resize: "vertical",
     boxSizing: "border-box",
     outline: "none",
   },
 
   formActions: {
-    marginTop: "25px",
+    marginTop: "20px",
     display: "flex",
     justifyContent: "flex-end",
     gap: "10px",
   },
 
   cancelButton: {
-    padding: "12px 18px",
-    border:
-      "1px solid #cbd5e1",
-    borderRadius: "9px",
+    padding: "10px 16px",
+    border: "1px solid #cbd5e1",
+    borderRadius: "8px",
     background: "#fff",
     color: "#334155",
     fontWeight: "700",
@@ -799,9 +589,9 @@ const styles = {
   },
 
   saveButton: {
-    padding: "12px 20px",
+    padding: "10px 18px",
     border: "none",
-    borderRadius: "9px",
+    borderRadius: "8px",
     background: "#16a34a",
     color: "#fff",
     fontWeight: "800",
@@ -810,49 +600,47 @@ const styles = {
 
   grid: {
     display: "grid",
-    gridTemplateColumns:
-      "repeat(2, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
     gap: "20px",
   },
 
   card: {
     background: "#fff",
-    padding: "28px",
-    borderRadius: "18px",
-    boxShadow:
-      "0 10px 30px rgba(15,23,42,0.07)",
-    border:
-      "1px solid #e5e7eb",
+    padding: "24px",
+    borderRadius: "14px",
+    boxShadow: "0 4px 16px rgba(15,23,42,0.06)",
+    border: "1px solid #e5e7eb",
   },
 
   profileTop: {
     display: "flex",
     alignItems: "center",
     gap: "15px",
-    marginBottom: "20px",
+    marginBottom: "16px",
   },
 
   profileAvatar: {
-    width: "70px",
-    height: "70px",
-    minWidth: "70px",
+    width: "60px",
+    height: "60px",
+    minWidth: "60px",
     borderRadius: "50%",
     background: "#dbeafe",
     color: "#1e40af",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: "30px",
+    fontSize: "26px",
     fontWeight: "800",
   },
 
   profileName: {
     margin: 0,
     color: "#0f172a",
+    fontSize: "20px",
   },
 
   customerId: {
-    marginTop: "5px",
+    margin: "4px 0 0 0",
     color: "#64748b",
     fontSize: "13px",
   },
@@ -861,50 +649,50 @@ const styles = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: "20px",
-    padding: "15px 0",
-    borderTop:
-      "1px solid #e5e7eb",
+    padding: "12px 0",
+    borderTop: "1px solid #e5e7eb",
+    fontSize: "14px",
   },
 
   addressBox: {
     display: "flex",
     alignItems: "flex-start",
-    gap: "14px",
-    marginTop: "20px",
-    minHeight: "100px",
+    gap: "10px",
+    marginTop: "12px",
+    minHeight: "60px",
   },
 
   addressIcon: {
-    fontSize: "25px",
+    fontSize: "20px",
   },
 
   address: {
     margin: 0,
     color: "#475569",
-    lineHeight: "1.7",
+    lineHeight: "1.5",
+    fontSize: "14px",
   },
 
   readyBox: {
     marginTop: "15px",
-    padding: "12px 14px",
+    padding: "10px 12px",
     background: "#f0fdf4",
     color: "#166534",
-    borderRadius: "9px",
-    fontSize: "14px",
+    borderRadius: "8px",
+    fontSize: "13px",
+    fontWeight: "600",
   },
 
   quickCard: {
     marginTop: "20px",
-    padding: "25px",
-    background:
-      "linear-gradient(135deg, #0f172a, #1e293b)",
+    padding: "20px",
+    background: "linear-gradient(135deg, #0f172a, #1e293b)",
     color: "#fff",
-    borderRadius: "18px",
+    borderRadius: "14px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: "20px",
+    gap: "15px",
     flexWrap: "wrap",
   },
 
@@ -912,12 +700,14 @@ const styles = {
     color: "#93c5fd",
     fontSize: "11px",
     fontWeight: "800",
-    letterSpacing: "1.2px",
+    letterSpacing: "1px",
+    margin: 0,
   },
 
   quickText: {
     color: "#cbd5e1",
-    marginBottom: 0,
+    margin: "4px 0 0 0",
+    fontSize: "13px",
   },
 
   quickActions: {
@@ -928,26 +718,28 @@ const styles = {
 
   primaryButton: {
     display: "inline-block",
-    padding: "11px 16px",
+    padding: "9px 14px",
     background: "#2563eb",
     color: "#fff",
     textDecoration: "none",
     borderRadius: "8px",
     fontWeight: "700",
+    fontSize: "13px",
   },
 
   secondaryButton: {
     display: "inline-block",
-    padding: "11px 16px",
+    padding: "9px 14px",
     background: "#fff",
     color: "#0f172a",
     textDecoration: "none",
     borderRadius: "8px",
     fontWeight: "700",
+    fontSize: "13px",
   },
 
   center: {
-    minHeight: "70vh",
+    minHeight: "50vh",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -955,18 +747,16 @@ const styles = {
 
   loaderCard: {
     textAlign: "center",
-    padding: "40px",
+    padding: "30px",
   },
 
   spinner: {
-    width: "35px",
-    height: "35px",
-    border:
-      "4px solid #dbeafe",
-    borderTop:
-      "4px solid #2563eb",
+    width: "30px",
+    height: "30px",
+    border: "3px solid #dbeafe",
+    borderTop: "3px solid #2563eb",
     borderRadius: "50%",
-    margin: "0 auto 15px",
+    margin: "0 auto 12px",
   },
 };
 

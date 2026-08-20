@@ -1,13 +1,30 @@
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
-  const userName = localStorage.getItem("userName") || "Customer";
-  const role = localStorage.getItem("userRole");
+  const userName = localStorage.getItem("userName") || "User";
+  const rawRole = localStorage.getItem("userRole") || "";
+  
+  // Checking for "Admin" or "Administrator"
+  const isAdmin = rawRole.toLowerCase().includes("admin");
+  const isCustomer = rawRole.toLowerCase() === "customer";
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsUserDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   function logout() {
     localStorage.removeItem("token");
@@ -21,6 +38,10 @@ function Navbar() {
 
   function toggleSidebar() {
     setIsSidebarOpen(!isSidebarOpen);
+  }
+
+  function toggleUserDropdown() {
+    setIsUserDropdownOpen(!isUserDropdownOpen);
   }
 
   function isActive(path) {
@@ -44,20 +65,53 @@ function Navbar() {
           </Link>
 
           <div style={styles.rightActions}>
-            <Link to="/cart" style={styles.cartLink} className="cart-link">
-              🛒
-              <span style={styles.cartText}>Cart</span>
-              <span style={styles.cartBadge}>3</span>
-            </Link>
+            {/* Customer Only Cart */}
+            {isCustomer && (
+              <Link to="/cart" style={styles.cartLink} className="cart-link">
+                🛒
+                <span style={styles.cartText}>Cart</span>
+                <span style={styles.cartBadge}>3</span>
+              </Link>
+            )}
 
-            <div style={styles.userDropdown}>
-              <div style={styles.userBox} className="user-box">
+            {/* Clickable User Dropdown */}
+            <div style={styles.userDropdown} ref={dropdownRef}>
+              <div 
+                style={styles.userBox} 
+                className="user-box"
+                onClick={toggleUserDropdown}
+              >
                 <div style={styles.avatar}>
                   {userName.charAt(0).toUpperCase()}
                 </div>
-                <span style={styles.userName}>{userName}</span>
-                <span style={styles.dropdownArrow}>▼</span>
+                <div style={styles.userInfo}>
+                  <span style={styles.userName}>{userName}</span>
+                  <span style={styles.userRoleTag}>
+                    {isAdmin ? "Administrator" : "Customer"}
+                  </span>
+                </div>
+                <span style={styles.dropdownArrow}>{isUserDropdownOpen ? "▲" : "▼"}</span>
               </div>
+
+              {/* Dropdown Menu */}
+              {isUserDropdownOpen && (
+                <div style={styles.dropdownMenu}>
+                  <Link 
+                    to="/profile" 
+                    style={styles.dropdownItem}
+                    onClick={() => setIsUserDropdownOpen(false)}
+                  >
+                    <span style={styles.dropdownIcon}>👤</span> My Profile
+                  </Link>
+                  <div style={styles.dropdownDivider}></div>
+                  <button 
+                    onClick={logout} 
+                    style={{ ...styles.dropdownItem, ...styles.dropdownLogout }}
+                  >
+                    <span style={styles.dropdownIcon}>🚪</span> Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -79,12 +133,13 @@ function Navbar() {
           <div style={styles.sidebarUserInfo}>
             <h3 style={styles.sidebarUserName}>{userName}</h3>
             <p style={styles.sidebarUserRole}>
-              {role === "Admin" ? "👑 Administrator" : "👤 Customer"}
+              {isAdmin ? "👑 Administrator" : "👤 Customer"}
             </p>
           </div>
         </div>
 
         <div style={styles.sidebarLinks}>
+          {/* Universal Link */}
           <Link
             to="/home"
             className="sidebar-link"
@@ -97,100 +152,147 @@ function Navbar() {
             <span>Home</span>
           </Link>
 
-          <Link
-            to="/products"
-            className="sidebar-link"
-            style={{
-              ...styles.sidebarLink,
-              ...(isActive("/products") ? styles.activeLink : {}),
-            }}
-          >
-            <span style={styles.sidebarIcon}>📦</span>
-            <span>Products</span>
-          </Link>
+          {/* CUSTOMER LINKS */}
+          {isCustomer && (
+            <>
+              <Link
+                to="/products"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/products") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>📦</span>
+                <span>Products</span>
+              </Link>
 
-          <Link
-            to="/cart"
-            className="sidebar-link"
-            style={{
-              ...styles.sidebarLink,
-              ...(isActive("/cart") ? styles.activeLink : {}),
-            }}
-          >
-            <span style={styles.sidebarIcon}>🛒</span>
-            <span>Cart</span>
-            <span style={styles.sidebarBadge}>3</span>
-          </Link>
+              <Link
+                to="/cart"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/cart") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>🛒</span>
+                <span>Cart</span>
+                <span style={styles.sidebarBadge}>3</span>
+              </Link>
 
-          <Link
-            to="/orders"
-            className="sidebar-link"
-            style={{
-              ...styles.sidebarLink,
-              ...(isActive("/orders") ? styles.activeLink : {}),
-            }}
-          >
-            <span style={styles.sidebarIcon}>📋</span>
-            <span>Orders</span>
-          </Link>
+              <Link
+                to="/orders"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/orders") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>📋</span>
+                <span>Orders</span>
+              </Link>
 
-          <Link
-            to="/returns"
-            className="sidebar-link"
-            style={{
-              ...styles.sidebarLink,
-              ...(isActive("/returns") ? styles.activeLink : {}),
-            }}
-          >
-            <span style={styles.sidebarIcon}>↩️</span>
-            <span>Returns</span>
-          </Link>
+              <Link
+                to="/returns"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/returns") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>↩️</span>
+                <span>Returns</span>
+              </Link>
 
-          <Link
-            to="/wishlist"
-            className="sidebar-link"
-            style={{
-              ...styles.sidebarLink,
-              ...(isActive("/wishlist") ? styles.activeLink : {}),
-            }}
-          >
-            <span style={styles.sidebarIcon}>❤️</span>
-            <span>Wishlist</span>
-          </Link>
-
-          <div style={styles.sidebarDivider} />
-
-          {role === "Customer" && (
-            <Link
-              to="/profile"
-              className="sidebar-link"
-              style={{
-                ...styles.sidebarLink,
-                ...(isActive("/profile") ? styles.activeLink : {}),
-              }}
-            >
-              <span style={styles.sidebarIcon}>👤</span>
-              <span>My Profile</span>
-            </Link>
+              <Link
+                to="/profile"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/profile") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>👤</span>
+                <span>My Profile</span>
+              </Link>
+            </>
           )}
 
-          {role === "Admin" && (
+          {/* ADMIN LINKS */}
+          {isAdmin && (
             <>
-              <Link to="/admin" className="sidebar-link" style={styles.sidebarLink}>
+              <div style={styles.sidebarDivider} />
+              
+              <Link
+                to="/admin"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin") ? styles.activeLink : {}),
+                }}
+              >
                 <span style={styles.sidebarIcon}>⚙️</span>
                 <span>Admin Panel</span>
               </Link>
-              <Link to="/admin/orders" className="sidebar-link" style={styles.sidebarLink}>
+
+              <Link
+                to="/admin/orders"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin/orders") ? styles.activeLink : {}),
+                }}
+              >
                 <span style={styles.sidebarIcon}>📊</span>
                 <span>Manage Orders</span>
               </Link>
-              <Link to="/admin/products" className="sidebar-link" style={styles.sidebarLink}>
+
+              <Link
+                to="/admin/products"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin/products") ? styles.activeLink : {}),
+                }}
+              >
                 <span style={styles.sidebarIcon}>📦</span>
                 <span>Manage Products</span>
               </Link>
-              <Link to="/admin/customers" className="sidebar-link" style={styles.sidebarLink}>
+
+              <Link
+                to="/admin/users"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin/users") ? styles.activeLink : {}),
+                }}
+              >
                 <span style={styles.sidebarIcon}>👥</span>
-                <span>Manage Customers</span>
+                <span>Manage Users</span>
+              </Link>
+
+              <Link
+                to="/admin/categories"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin/categories") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>🏷️</span>
+                <span>Manage Categories</span>
+              </Link>
+
+              <Link
+                to="/admin/shipping"
+                className="sidebar-link"
+                style={{
+                  ...styles.sidebarLink,
+                  ...(isActive("/admin/shipping") ? styles.activeLink : {}),
+                }}
+              >
+                <span style={styles.sidebarIcon}>🚚</span>
+                <span>Manage Shipping</span>
               </Link>
             </>
           )}
@@ -209,7 +311,7 @@ function Navbar() {
         </div>
       </div>
 
-      {/* Main Content Wrapper - actual pages render here via Outlet */}
+      {/* Main Content Wrapper */}
       <div
         style={{
           ...styles.mainWrapper,
@@ -327,13 +429,14 @@ const styles = {
     padding: "4px 10px",
     borderRadius: "6px",
     transition: "all 0.3s",
+    userSelect: "none",
   },
 
   avatar: {
-    width: "30px",
-    height: "30px",
+    width: "32px",
+    height: "32px",
     borderRadius: "50%",
-    background: "rgba(255,255,255,0.2)",
+    background: "rgba(255,255,255,0.25)",
     color: "#fff",
     display: "flex",
     alignItems: "center",
@@ -342,14 +445,70 @@ const styles = {
     fontSize: "13px",
   },
 
+  userInfo: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+
   userName: {
     fontSize: "13px",
-    fontWeight: "600",
+    fontWeight: "700",
+    lineHeight: "1.2",
+  },
+
+  userRoleTag: {
+    fontSize: "10px",
+    opacity: "0.85",
+    fontWeight: "500",
   },
 
   dropdownArrow: {
     fontSize: "9px",
-    marginLeft: "2px",
+    marginLeft: "4px",
+  },
+
+  dropdownMenu: {
+    position: "absolute",
+    top: "120%",
+    right: 0,
+    width: "160px",
+    background: "#ffffff",
+    borderRadius: "8px",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+    padding: "6px 0",
+    zIndex: 1001,
+    border: "1px solid #e0e0e0",
+  },
+
+  dropdownItem: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    padding: "10px 16px",
+    color: "#333333",
+    textDecoration: "none",
+    fontSize: "13px",
+    fontWeight: "600",
+    background: "none",
+    border: "none",
+    width: "100%",
+    cursor: "pointer",
+    boxSizing: "border-box",
+  },
+
+  dropdownIcon: {
+    fontSize: "14px",
+  },
+
+  dropdownDivider: {
+    height: "1px",
+    background: "#f0f0f0",
+    margin: "4px 0",
+  },
+
+  dropdownLogout: {
+    color: "#dc3545",
   },
 
   // ===== SIDEBAR =====
@@ -487,17 +646,6 @@ const styles = {
     margin: "2px 0 0 0",
   },
 
-  // ===== OVERLAY =====
-  overlay: {
-    position: "fixed",
-    top: "52px",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: "rgba(0,0,0,0.3)",
-    zIndex: 998,
-  },
-
   // ===== MAIN CONTENT =====
   mainWrapper: {
     marginTop: "52px",
@@ -508,7 +656,7 @@ const styles = {
   },
 };
 
-// Inject hover styles once (module scope, runs on import only)
+// Inject hover styles once
 if (!document.getElementById("navbar-hover-styles")) {
   const styleSheet = document.createElement("style");
   styleSheet.id = "navbar-hover-styles";
@@ -548,12 +696,6 @@ if (!document.getElementById("navbar-hover-styles")) {
     .sidebar::-webkit-scrollbar-thumb {
       background: linear-gradient(135deg, #7c3aed, #ec4899);
       border-radius: 3px;
-    }
-
-    @media (max-width: 768px) {
-      .sidebar-overlay {
-        display: block;
-      }
     }
   `;
   document.head.appendChild(styleSheet);

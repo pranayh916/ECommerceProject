@@ -20,7 +20,6 @@ namespace ECommerce.RepositoryImplementation
         public async Task<IEnumerable<Shipping>> GetAllAsync()
         {
             return await _context.Shippings
-                .Include(s => s.Order)
                 .ToListAsync();
         }
 
@@ -30,7 +29,6 @@ namespace ECommerce.RepositoryImplementation
         public async Task<Shipping?> GetByIdAsync(int id)
         {
             return await _context.Shippings
-                .Include(s => s.Order)
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 
@@ -40,7 +38,6 @@ namespace ECommerce.RepositoryImplementation
         public async Task<Shipping?> GetByOrderIdAsync(int orderId)
         {
             return await _context.Shippings
-                .Include(s => s.Order)
                 .FirstOrDefaultAsync(
                     s => s.OrderId == orderId);
         }
@@ -78,7 +75,8 @@ namespace ECommerce.RepositoryImplementation
         {
             var shipping =
                 await _context.Shippings
-                    .FirstOrDefaultAsync(s => s.Id == id);
+                    .FirstOrDefaultAsync(
+                        s => s.Id == id);
 
             if (shipping == null)
             {

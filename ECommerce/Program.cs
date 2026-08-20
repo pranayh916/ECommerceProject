@@ -25,9 +25,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
-// ==========================================
 // CORS
-// ==========================================
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -140,14 +138,10 @@ builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
-// ==========================================
 // Exception Middleware
-// ==========================================
 app.UseMiddleware<ExceptionMiddleware>();
 
-// ==========================================
 // Swagger
-// ==========================================
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
